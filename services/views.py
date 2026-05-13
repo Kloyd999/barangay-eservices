@@ -16,7 +16,7 @@ class ServiceRequestForm(forms.ModelForm):
 
 @login_required
 def service_list(request):
-    services = ServiceRequest.objects.all()
+    services = ServiceRequest.objects.exclude(status='completed')
     return render(request, 'services/service_list.html', {'services': services})
 
 @login_required

@@ -16,7 +16,7 @@ class ComplaintForm(forms.ModelForm):
 
 @login_required
 def complaint_list(request):
-    complaints = Complaint.objects.all()
+    complaints = Complaint.objects.exclude(status='resolved')
     return render(request, 'complaints/complaint_list.html', {'complaints': complaints})
 
 @login_required
