@@ -53,23 +53,28 @@ def my_complaints(request):
 
 @login_required
 def resolve_complaint(request, pk):
-    if request.user.role not in ['staff', 'admin']:
+    if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
         messages.error(request, 'Only staff can resolve complaints.')
         return redirect('core:dashboard')
     
-    complaint = get_object_or_404(Complaint, pk=pk)
-    complaint.status = 'resolved'
-    complaint.save()
-    messages.success(request, 'Complaint marked as resolved.')
+    if request.method == 'POST':  # add this check
+        complaint = get_object_or_404(Complaint, pk=pk)
+        complaint.status = 'resolved'
+        complaint.save()
+        messages.success(request, 'Complaint marked as resolved.')
     return redirect('complaints:complaint_list')
 
 @login_required
 def delete_complaint(request, pk):
-    if request.user.role not in ['staff', 'admin']:
+    if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
         messages.error(request, 'Only staff can delete complaints.')
         return redirect('core:dashboard')
     
     complaint = get_object_or_404(Complaint, pk=pk)
-    complaint.delete()
-    messages.success(request, 'Complaint deleted successfully.')
+    
+    if request.method == 'POST':
+        complaint.delete()
+        messages.success(request, 'Complaint deleted successfully.')
+        return redirect('complaints:complaint_list')
+    
     return redirect('complaints:complaint_list')

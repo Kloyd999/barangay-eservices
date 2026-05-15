@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django import forms
+from django.utils import timezone
 from .models import ServiceRequest
 
 # Create your views here.
@@ -53,23 +54,29 @@ def my_requests(request):
 
 @login_required
 def complete_service(request, pk):
-    if request.user.role not in ['staff', 'admin']:
+    if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
         messages.error(request, 'Only staff can mark services as complete.')
         return redirect('core:dashboard')
     
-    service = get_object_or_404(ServiceRequest, pk=pk)
-    service.status = 'completed'
-    service.save()
-    messages.success(request, 'Service request marked as completed.')
+    if request.method == 'POST':
+        service = get_object_or_404(ServiceRequest, pk=pk)
+        service.status = 'completed'
+        service.processed_at = timezone.now()
+        service.save()
+        messages.success(request, 'Service request marked as completed.')
     return redirect('services:service_list')
 
 @login_required
 def delete_service(request, pk):
-    if request.user.role not in ['staff', 'admin']:
+    if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
         messages.error(request, 'Only staff can delete service requests.')
         return redirect('core:dashboard')
     
     service = get_object_or_404(ServiceRequest, pk=pk)
-    service.delete()
-    messages.success(request, 'Service request deleted successfully.')
+    
+    if request.method == 'POST':
+        service.delete()
+        messages.success(request, 'Service request deleted successfully.')
+        return redirect('services:service_list')
+    
     return redirect('services:service_list')

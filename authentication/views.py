@@ -70,3 +70,29 @@ def logout_user(request):
     if request.method == 'POST':
         logout(request)
         return redirect('authentication:login_user')
+
+@login_required
+def register_staff(request):
+    if not (request.user.role == 'admin' or request.user.is_superuser):
+        messages.error(request, 'Only admins can create staff accounts.')
+        return redirect('core:dashboard')
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        email = request.POST.get('email')
+        role = request.POST.get('role', 'staff')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already exists')
+            return redirect('authentication:register_staff')
+
+        try:
+            user = User.objects.create_user(username=username, password=password, email=email, role=role)
+            messages.success(request, f'{role.title()} account created successfully.')
+            return redirect('core:dashboard')
+        except Exception as e:
+            messages.error(request, 'Staff registration failed. Please try again.')
+            return redirect('authentication:register_staff')
+
+    return render(request, 'register_staff.html')
