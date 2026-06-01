@@ -76,17 +76,29 @@
                     <p class="text-muted small mb-1 text-uppercase fw-semibold" style="font-size:.7rem;letter-spacing:.5px;">Case Reference</p>
                     <p class="fw-medium mb-0">#{{ complaint.pk }}</p>
                 </div>
+                {% if complaint.denial_reason %}
+                <div>
+                    <p class="text-muted small mb-1 text-uppercase fw-semibold" style="font-size:.7rem;letter-spacing:.5px;">Denial Reason</p>
+                    <p class="text-danger mb-0" style="line-height:1.75;white-space:pre-line;">{{ complaint.denial_reason }}</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
 
 <div class="mt-3 d-flex gap-2">
-    <a href="{% url 'complaints:complaint_list' %}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-1"></i>Back to Complaints
-    </a>
+    {% if user.role == 'resident' %}
+        <a href="{% url 'complaints:my_complaints' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to My Complaints
+        </a>
+    {% else %}
+        <a href="{% url 'complaints:complaint_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Complaints
+        </a>
+    {% endif %}
     {% if user.is_superuser or user.role == 'admin' or user.role == 'staff' %}
-        {% if complaint.status != 'resolved' %}
+        {% if complaint.status != 'resolved' and complaint.status != 'denied' %}
             <form method="post" action="{% url 'complaints:resolve_complaint' complaint.pk %}" class="d-inline">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-success btn-sm">
@@ -94,12 +106,11 @@
                 </button>
             </form>
         {% endif %}
-        <form method="post" action="{% url 'complaints:delete_complaint' complaint.pk %}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this complaint?');">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger btn-sm">
-                <i class="bi bi-trash me-1"></i>Delete
-            </button>
-        </form>
+        {% if complaint.status != 'denied' %}
+            <a href="{% url 'complaints:deny_complaint' complaint.pk %}" class="btn btn-danger btn-sm">
+                <i class="bi bi-x-circle me-1"></i>Deny Complaint
+            </a>
+        {% endif %}
     {% endif %}
 </div>
 {% endblock %}

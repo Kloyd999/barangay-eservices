@@ -1,0 +1,68 @@
+{% extends 'base/base.html' %}
+{% block title %}Deny Complaint - Barangay E-Services{% endblock %}
+{% block nav_complaints %}active{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'complaints:complaint_list' %}">Complaints</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'complaints:complaint_detail' complaint.pk %}">Complaint #{{ complaint.pk }}</a></li>
+        <li class="breadcrumb-item active">Deny Complaint</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Deny Complaint #{{ complaint.pk }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 pb-3 border-bottom">
+                    <p class="text-muted small mb-1 text-uppercase fw-semibold" style="font-size:.7rem;letter-spacing:.5px;">Respondent</p>
+                    <p class="fw-medium mb-0">{{ complaint.respondent_name }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.denial_reason.id_for_label }}" class="form-label">
+                            Reason for Denial <span class="text-danger">*</span>
+                        </label>
+                        {{ form.denial_reason }}
+                        {% if form.denial_reason.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.denial_reason.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted d-block mt-1">
+                            Provide a clear explanation for denying this complaint.
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-1"></i>Deny Complaint
+                        </button>
+                        <a href="{% url 'complaints:complaint_detail' complaint.pk %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    textarea {
+        border-color: #dee2e6;
+    }
+    textarea:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+{% endblock %}

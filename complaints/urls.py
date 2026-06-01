@@ -9,5 +9,5 @@ urlpatterns = [
     path('my/', views.my_complaints, name='my_complaints'),
     path('<int:pk>/', views.complaint_detail, name='complaint_detail'),
     path('<int:pk>/resolve/', views.resolve_complaint, name='resolve_complaint'),
-    path('<int:pk>/delete/', views.delete_complaint, name='delete_complaint'),
+    path('<int:pk>/deny/', views.deny_complaint, name='deny_complaint'),
 ]

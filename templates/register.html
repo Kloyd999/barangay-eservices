@@ -79,6 +79,7 @@
                             <option value="">Select gender</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
                     <div class="col-md-4">
@@ -93,7 +94,7 @@
                     </div>
                     <div class="col-md-6">
                         <label for="contact_number" class="form-label fw-medium small">Contact Number <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="contact_number" name="contact_number" placeholder="e.g. 09XX-XXX-XXXX" required>
+                        <input type="text" class="form-control" id="contact_number" name="contact_number" placeholder="e.g. 09XX-XXX-XXXX" maxlength="11" pattern="\d{11}" inputmode="numeric" required>
                     </div>
                 </div>
 
@@ -127,4 +128,25 @@
         </div>
     </div>
 </div>
+    <script>
+        (function() {
+            const input = document.getElementById('contact_number');
+            if (!input) return;
+
+            function cleanValue(v) {
+                return v.replace(/\D/g, '').slice(0, 11);
+            }
+
+            input.addEventListener('input', function(e) {
+                const cleaned = cleanValue(this.value);
+                if (this.value !== cleaned) this.value = cleaned;
+            });
+
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text');
+                this.value = cleanValue(paste);
+            });
+        })();
+    </script>
 {% endblock %}

@@ -70,12 +70,11 @@
                                     </button>
                                 </form>
                                 {% endif %}
-                                <form method="post" action="{% url 'complaints:delete_complaint' complaint.pk %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this complaint?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete complaint">
-                                        <i class="bi bi-trash me-1"></i>Delete
-                                    </button>
-                                </form>
+                                {% if complaint.status not in 'resolved,denied' %}
+                                <a href="{% url 'complaints:deny_complaint' complaint.pk %}" class="btn btn-sm btn-outline-danger" title="Deny complaint">
+                                    <i class="bi bi-x-circle me-1"></i>Deny
+                                </a>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </td>

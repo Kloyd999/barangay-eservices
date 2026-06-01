@@ -45,6 +45,13 @@ def register(request):
         if User.objects.filter(username=username).exists():
             return render(request, 'register.html', {'error': 'Username already exists'})
 
+        # Normalize and validate contact number: accept only 11 digits (e.g. 09922163095)
+        contact_number_raw = contact_number or ''
+        contact_digits = ''.join(ch for ch in contact_number_raw if ch.isdigit())
+        if len(contact_digits) != 11 or not contact_digits.startswith('09'):
+            return render(request, 'register.html', {'error': 'Contact number must be 11 digits and start with 09'})
+        contact_number = contact_digits
+
         try:
             user = User.objects.create_user(username=username, password=password, email=email, role='resident')
             Resident.objects.create(

@@ -1,19 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django import forms
 from django.utils import timezone
 from .models import ServiceRequest
+from .forms import ServiceRequestForm, DenyServiceForm
 
 # Create your views here.
-
-class ServiceRequestForm(forms.ModelForm):
-    class Meta:
-        model = ServiceRequest
-        fields = ['service_type', 'purpose']
-        widgets = {
-            'purpose': forms.Textarea(attrs={'rows': 4}),
-        }
 
 @login_required
 def service_list(request):
@@ -67,16 +59,23 @@ def complete_service(request, pk):
     return redirect('services:service_list')
 
 @login_required
-def delete_service(request, pk):
+def deny_service(request, pk):
     if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
-        messages.error(request, 'Only staff can delete service requests.')
+        messages.error(request, 'Only staff can deny service requests.')
         return redirect('core:dashboard')
     
     service = get_object_or_404(ServiceRequest, pk=pk)
     
     if request.method == 'POST':
-        service.delete()
-        messages.success(request, 'Service request deleted successfully.')
-        return redirect('services:service_list')
+        form = DenyServiceForm(request.POST, instance=service)
+        if form.is_valid():
+            service = form.save(commit=False)
+            service.status = 'denied'
+            service.processed_at = timezone.now()
+            service.save()
+            messages.success(request, 'Service request has been denied.')
+            return redirect('services:service_list')
+    else:
+        form = DenyServiceForm(instance=service)
     
-    return redirect('services:service_list')
+    return render(request, 'services/deny_service.html', {'form': form, 'service': service})

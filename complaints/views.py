@@ -1,18 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django import forms
 from .models import Complaint
+from .forms import ComplaintForm, DenyComplaintForm
 
 # Create your views here.
-
-class ComplaintForm(forms.ModelForm):
-    class Meta:
-        model = Complaint
-        fields = ['respondent_name', 'complaint_details']
-        widgets = {
-            'complaint_details': forms.Textarea(attrs={'rows': 4}),
-        }
 
 @login_required
 def complaint_list(request):
@@ -65,16 +57,22 @@ def resolve_complaint(request, pk):
     return redirect('complaints:complaint_list')
 
 @login_required
-def delete_complaint(request, pk):
+def deny_complaint(request, pk):
     if not (request.user.role in ['staff', 'admin'] or request.user.is_superuser):
-        messages.error(request, 'Only staff can delete complaints.')
+        messages.error(request, 'Only staff can deny complaints.')
         return redirect('core:dashboard')
     
     complaint = get_object_or_404(Complaint, pk=pk)
     
     if request.method == 'POST':
-        complaint.delete()
-        messages.success(request, 'Complaint deleted successfully.')
-        return redirect('complaints:complaint_list')
+        form = DenyComplaintForm(request.POST, instance=complaint)
+        if form.is_valid():
+            complaint = form.save(commit=False)
+            complaint.status = 'denied'
+            complaint.save()
+            messages.success(request, 'Complaint has been denied.')
+            return redirect('complaints:complaint_list')
+    else:
+        form = DenyComplaintForm(instance=complaint)
     
-    return redirect('complaints:complaint_list')
+    return render(request, 'complaints/deny_complaint.html', {'form': form, 'complaint': complaint})

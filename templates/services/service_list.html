@@ -65,12 +65,11 @@
                                     </button>
                                 </form>
                                 {% endif %}
-                                <form method="post" action="{% url 'services:delete_service' service.pk %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this service request?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete service request">
-                                        <i class="bi bi-trash me-1"></i>Delete
-                                    </button>
-                                </form>
+                                {% if service.status not in 'completed,denied' %}
+                                <a href="{% url 'services:deny_service' service.pk %}" class="btn btn-sm btn-outline-danger" title="Deny service request">
+                                    <i class="bi bi-x-circle me-1"></i>Deny
+                                </a>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </td>

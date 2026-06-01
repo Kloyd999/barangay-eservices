@@ -15,7 +15,7 @@ class ServiceRequest(models.Model):
     STATUS_CHOICES = (
         ('pending', 'Pending'),
         ('approved', 'Approved'),
-        ('rejected', 'Rejected'),
+        ('denied', 'Denied'),
         ('completed', 'Completed'),
     )
     resident = models.ForeignKey(Resident, on_delete=models.CASCADE)
@@ -23,6 +23,7 @@ class ServiceRequest(models.Model):
     purpose = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     remarks = models.TextField(blank=True, null=True)
+    denial_reason = models.TextField(blank=True, null=True, help_text="Reason for denying this service request")
     requested_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(blank=True, null=True)
 

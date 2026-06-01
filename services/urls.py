@@ -9,5 +9,5 @@ urlpatterns = [
     path('my/', views.my_requests, name='my_requests'),
     path('<int:pk>/', views.service_detail, name='service_detail'),
     path('<int:pk>/complete/', views.complete_service, name='complete_service'),
-    path('<int:pk>/delete/', views.delete_service, name='delete_service'),
+    path('<int:pk>/deny/', views.deny_service, name='deny_service'),
 ]
